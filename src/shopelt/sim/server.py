@@ -18,7 +18,8 @@ Simulation controls (not part of the "real" API):
 
 The clock decides what is visible: a change with replication lag only shows up once the
 clock passes its ``visible_at``. ``faults`` is a queue of status codes (429, 500, 503) to
-return for the next requests, to exercise the client's retry handling.
+return for the next requests, to exercise the client's retry handling; a 0 in the queue means
+"serve this request normally", which lets a test fail the second page but not the first.
 """
 
 from __future__ import annotations
@@ -142,8 +143,7 @@ class SimServer:
                 server.requests.append({"method": method, "path": url.path, "query": query})
                 if url.path.startswith("/_sim/"):
                     return self._sim(method, url.path, query)
-                if server.faults:
-                    status = server.faults.popleft()
+                if server.faults and (status := server.faults.popleft()):  # 0 = serve normally
                     headers = {"Retry-After": "0"} if status == 429 else None
                     return self._send(status, {"error": f"injected {status}"}, headers)
                 if server.token and self.headers.get("Authorization") != f"Bearer {server.token}":
