@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: Latest version of each customer, typed. One row per customer_id.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: email
+        data_tests: [not_null]
+      - name: country
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["US", "DE", "FR", "GB"]
+
+  - name: stg_products
+    description: Latest version of each product, typed.
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+      - name: list_price_usd_cents
+        data_tests: [not_null]
+
+  - name: stg_orders
+    description: >
+      Current state of each order (incremental). Includes orders that fail business checks;
+      those are flagged in int_orders_checked and excluded from the marts.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: updated_at
+        data_tests: [not_null]
+
+  - name: stg_order_items
+    description: One row per order line, unnested from the order JSON.
+    data_tests:
+      - dbt_utils_free_unique_combination:
+          arguments:
+            columns: [order_id, line_no]

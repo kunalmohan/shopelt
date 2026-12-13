@@ -1,0 +1,36 @@
+name: shopelt
+version: "0.1.0"
+config-version: 2
+profile: shopelt
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target"]
+
+models:
+  shopelt:
+    staging:
+      +schema: staging
+      +materialized: table
+    intermediate:
+      +schema: intermediate
+      +materialized: table
+    marts:
+      +schema: marts
+      +materialized: table
+
+vars:
+  # Order statuses that count as revenue. Placed (unpaid), cancelled and refunded do not.
+  revenue_statuses: ["paid", "shipped", "delivered"]
+  known_statuses: ["placed", "paid", "shipped", "delivered", "cancelled", "refunded"]
+
+seeds:
+  shopelt:
+    +schema: staging
+    fx_rates:
+      +column_types:
+        currency: varchar
+        rate_to_usd: "decimal(10,4)"

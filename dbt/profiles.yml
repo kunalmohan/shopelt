@@ -1,0 +1,12 @@
+# The warehouse path comes from the environment so the same project runs against a scratch
+# database in tests and the real one in production. shopelt sets SHOPELT_DB for every run.
+shopelt:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('SHOPELT_DB', 'data/warehouse.duckdb') }}"
+      schema: main
+      threads: 1
+      settings:
+        TimeZone: UTC

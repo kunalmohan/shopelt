@@ -1,0 +1,71 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: One row per valid order, with exact USD totals.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["placed", "paid", "shipped", "delivered", "cancelled", "refunded"]
+      - name: currency
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fx_rates')
+                field: currency
+      - name: total_cents
+        data_tests: [not_null]
+      - name: total_usd
+        data_tests: [not_null]
+
+  - name: orders_rejected
+    description: Orders that failed validation, with the reason. Excluded from every mart.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: reject_reason
+        data_tests: [not_null]
+
+  - name: fct_order_items
+    description: One row per line of a valid order.
+    columns:
+      - name: product_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: quantity
+        data_tests:
+          - dbt_utils_free_positive
+
+  - name: dim_customers
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+
+  - name: dim_products
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+
+  - name: mart_daily_revenue
+    description: Revenue (paid, shipped, delivered) by order placement date, in USD.
+    columns:
+      - name: placed_date
+        data_tests: [unique, not_null]
+      - name: revenue_usd
+        data_tests:
+          - not_null
+          - dbt_utils_free_positive

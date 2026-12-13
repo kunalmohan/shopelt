@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      Every version of every record, exactly as the API returned it, loaded by shopelt's
+      ingestion step. Append-only; nothing here is cleaned.
+    schema: raw
+    tables:
+      - name: customers
+      - name: products
+      - name: orders
