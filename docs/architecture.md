@@ -36,7 +36,7 @@ dbt/
   models/intermediate    int_orders_checked: validity checks with a reject reason
   models/marts           fct_orders, fct_order_items, dim_*, mart_daily_revenue, orders_rejected
   seeds/fx_rates.csv     fixed rates, so revenue is reproducible
-  tests/ and schema.yml  36 data tests
+  tests/ and schema.yml  36 data tests (32 schema tests, 4 multi-model invariants)
 ```
 
 ## Decisions

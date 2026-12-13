@@ -25,7 +25,7 @@ All 14 days match the source to the cent (total $108,971.48).
 
 > **Status, stated plainly.** Verified: ingestion, the dbt models and their tests, the
 > orchestration (the Dagster job runs in-process against the API, checks and all), and the
-> reconciliation, by 53 tests (50 in the fast loop) plus the demo above.
+> reconciliation, by 0 tests (0 in the fast loop) plus the demo above.
 > **Not verified:** the Dagster web UI has never been opened (the job is executed in-process and
 > the code location passes `dagster definitions validate`); the Dockerfile and
 > `docker-compose.yml` have never been built or run (no daemon was available); nothing has run
@@ -94,8 +94,10 @@ flowchart LR
 
 * **Extract/load** (Python): `client.py`, `ingest.py`, `warehouse.py`
 * **Transform** (dbt, 12 models and seeds, 36 tests): `dbt/`
-* **Orchestrate** (Dagster): `orchestration.py`: 15 assets, 36 asset checks (dbt tests plus
-  quarantine-rate and reject-rate checks), a job, a 02:00 UTC schedule, retries on ingestion
+* **Orchestrate** (Dagster): `orchestration.py`: 15 assets, 36 asset checks (the 32
+  single-model dbt tests plus quarantine-rate and reject-rate checks), a job, a 02:00 UTC
+  schedule, retries on ingestion. The 4 multi-model dbt tests are not asset checks, but a
+  failure still fails the run (tested)
 * **Source** (simulated): `sim/`
 
 More in [docs/architecture.md](docs/architecture.md), [docs/data-quality.md](docs/data-quality.md)
@@ -110,7 +112,7 @@ and [docs/operations.md](docs/operations.md) (failure handling, reprocessing, sc
 | `shopelt serve` | The simulated API (clock advances with `POST /_sim/advance`) |
 | `shopelt reconcile` | Compare the revenue mart with ground truth |
 | `shopelt demo [--days N]` | The whole thing offline, a simulated day at a time |
-| `make test` / `make test-all` | Fast loop (50 tests) / everything as CI runs it (53) |
+| `make test` / `make test-all` | Fast loop (0 tests) / everything as CI runs it (0) |
 
 ## Limits
 
