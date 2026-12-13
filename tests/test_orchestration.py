@@ -96,6 +96,7 @@ def test_a_scheduled_run_ingests_transforms_checks_and_matches_the_source(env):
     assert mart == world.truth_daily_revenue_usd(server.now)
 
 
+@pytest.mark.slow
 def test_a_second_run_with_no_new_data_loads_nothing_and_still_succeeds(env):
     _, server, db = env
     assert execute(server, db).success

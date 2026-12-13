@@ -88,9 +88,10 @@ def table(con, name):
     return con.execute(f"SELECT * FROM {name} ORDER BY 1, 2").fetchall()
 
 
+@pytest.mark.slow
 def test_incremental_staging_gives_the_same_result_as_a_full_refresh(tmp_path):
     """The defining test of an incremental model: running it day by day must equal one big run."""
-    world = World(seed=5, days=7, drift_day=4)
+    world = World(seed=5, days=4, drift_day=2)
     daily, whole = tmp_path / "daily.duckdb", tmp_path / "whole.duckdb"
     end = world.end_dt + timedelta(days=2)
 

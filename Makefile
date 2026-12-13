@@ -1,10 +1,15 @@
-.PHONY: install test lint format demo serve run ui check clean
+.PHONY: install test test-all lint format demo serve run ui check clean
 
 install:
 	uv venv --python 3.12 -q
 	VIRTUAL_ENV=.venv uv pip install -q -e ".[dev]"
 
+# Fast loop: skips the tests that run many dbt builds.
 test:
+	.venv/bin/pytest -q -m "not slow"
+
+# Everything, as CI runs it.
+test-all:
 	.venv/bin/pytest -q
 
 lint:

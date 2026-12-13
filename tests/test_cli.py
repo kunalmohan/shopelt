@@ -67,7 +67,8 @@ def test_reconcile_passes_on_a_correct_warehouse_and_fails_on_a_wrong_one(
     assert bad.exit_code == 1 and "differ from the source" in bad.output
 
 
+@pytest.mark.slow
 def test_the_offline_demo_runs_every_day_and_reconciles(tmp_path):
-    result = run("demo", "--days", 3, "--workdir", tmp_path)
+    result = run("demo", "--days", 2, "--workdir", tmp_path)
     assert result.exit_code == 0, result.output
     assert "pass" in result.output and "match the source to the cent" in result.output

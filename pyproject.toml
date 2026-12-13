@@ -42,6 +42,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 testpaths = ["tests"]
 addopts = "-q"
 filterwarnings = ["ignore::DeprecationWarning"]
+markers = ["slow: runs several dbt builds (tens of seconds); CI runs it, `make test` skips it"]
 
 [tool.dagster]
 module_name = "shopelt.orchestration"
