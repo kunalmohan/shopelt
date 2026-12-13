@@ -110,6 +110,10 @@ def test_when_ingestion_fails_dbt_does_not_run_and_the_failure_is_recorded(env):
     server.token = "right"
     result = execute(server, db, token=None)  # the pipeline has no valid token
     assert not result.success
+    errors = " ".join(
+        str(e.step_failure_data.error) for e in result.all_events if e.is_step_failure
+    )
+    assert "assert_always_fails" in errors, errors[-600:]
 
     built = {e.asset_key.to_user_string() for e in result.get_asset_materialization_events()}
     assert not any(k.startswith(("marts/", "staging/")) for k in built)
@@ -119,3 +123,37 @@ def test_when_ingestion_fails_dbt_does_not_run_and_the_failure_is_recorded(env):
         ).fetchone()[0]
         loaded = con.execute("SELECT count(*) FROM raw.orders").fetchone()[0]
     assert failed >= 3 and loaded == 0
+
+
+@pytest.mark.slow
+def test_a_failing_multi_model_dbt_test_fails_the_run_even_though_it_is_not_an_asset_check(
+    env, tmp_path
+):
+    """dbt's multi-model (singular) tests are not Dagster checks, but they must still stop a run."""
+    import shutil
+
+    project = tmp_path / "dbt"
+    shutil.copytree(DBT_DIR, project, ignore=shutil.ignore_patterns("target", "logs"))
+    (project / "tests" / "assert_always_fails.sql").write_text(
+        "select o.order_id from {{ ref('stg_orders') }} o, {{ ref('stg_customers') }} c limit 1\n"
+    )
+    world, server, db = env
+    test_defs = dg.Definitions(
+        assets=[raw_shop_data, shop_dbt_assets],
+        jobs=[shop_pipeline],
+        resources={
+            "api": ShopApi(base_url=server.url, max_retries=0),
+            "warehouse": Warehouse(path=str(db)),
+            "dbt": DbtCliResource(
+                project_dir=str(project), profiles_dir=str(project), dbt_executable=dbt_executable()
+            ),
+        },
+    )
+    result = test_defs.resolve_job_def("shop_pipeline").execute_in_process(
+        instance=DagsterInstance.ephemeral(), raise_on_error=False
+    )
+    assert not result.success
+    errors = " ".join(
+        str(e.step_failure_data.error) for e in result.all_events if e.is_step_failure
+    )
+    assert "assert_always_fails" in errors, errors[-600:]
