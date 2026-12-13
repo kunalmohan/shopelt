@@ -1,0 +1,21 @@
+# The simulated shop API, and the Dagster UI + daemon that run the pipeline against it.
+# Not built or run while developing (no Docker daemon was available); the commands inside
+# are the ones the README shows running locally.
+services:
+  api:
+    build: .
+    command: ["serve", "--host", "0.0.0.0", "--port", "8750"]
+    ports: ["8750:8750"]
+
+  dagster:
+    build: .
+    entrypoint: ["dagster", "dev", "-m", "shopelt.orchestration", "-h", "0.0.0.0", "-p", "3000"]
+    environment:
+      SHOP_API_URL: http://api:8750
+    ports: ["3000:3000"]
+    depends_on: [api]
+    volumes:
+      - warehouse:/data
+
+volumes:
+  warehouse:
