@@ -203,8 +203,14 @@ def ingest_all(
     lookback: timedelta = DEFAULT_LOOKBACK,
     full_refresh: bool = False,
     now: datetime | None = None,
+    raise_on_failure: bool = True,
 ) -> list[IngestResult]:
-    """Ingest every entity; one failing does not stop the others, but the call still raises."""
+    """Ingest every entity. One failing does not stop the others.
+
+    By default the call raises ``IngestError`` afterwards if any failed. With
+    ``raise_on_failure=False`` the per-entity results (including failures) are returned
+    for the caller to inspect.
+    """
     results = [
         ingest_entity(
             con, client, e, until=until, lookback=lookback, full_refresh=full_refresh, now=now
@@ -212,7 +218,7 @@ def ingest_all(
         for e in entities
     ]
     failed = [r for r in results if r.status != "ok"]
-    if failed:
+    if failed and raise_on_failure:
         detail = "; ".join(f"{r.entity}: {r.error}" for r in failed)
         raise IngestError(f"{len(failed)} of {len(results)} entities failed ({detail})")
     return results
