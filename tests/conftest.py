@@ -1,3 +1,7 @@
+import os
+
+os.environ.setdefault("SHOPELT_RETRY_DELAY", "0")  # no real waiting in retry tests
+
 from datetime import timedelta
 
 import pytest

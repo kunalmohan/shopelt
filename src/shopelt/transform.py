@@ -76,9 +76,17 @@ def run_dbt(
     select: str | None = None,
     project_dir: Path = DBT_DIR,
     timeout: float = 900,
+    target_path: Path | None = None,
 ) -> DbtRun:
-    """Run ``dbt <command>`` (build, test, run, seed, parse) against ``db_path``."""
-    with tempfile.TemporaryDirectory(prefix="shopelt-dbt-") as scratch:
+    """Run ``dbt <command>`` (build, test, run, seed, parse) against ``db_path``.
+
+    Artifacts (``run_results.json``, ``manifest.json``) go to a throwaway directory unless
+    ``target_path`` is given, e.g. to keep the manifest that Dagster reads.
+    """
+    with tempfile.TemporaryDirectory(prefix="shopelt-dbt-") as tmp:
+        scratch = str(target_path) if target_path else tmp
+        Path(scratch).mkdir(parents=True, exist_ok=True)
+        (Path(scratch) / "run_results.json").unlink(missing_ok=True)  # never read a stale one
         args = [
             sys.executable, "-c", _ENTRY,
             "--quiet", command,
@@ -100,6 +108,8 @@ def run_dbt(
             raise DbtError(f"dbt {command} did not finish within {timeout:.0f}s") from exc
 
         results_file = Path(scratch) / "run_results.json"
+        if not results_file.exists() and command == "parse" and proc.returncode == 0:
+            return DbtRun(command, True)  # parse writes a manifest, not run results
         if not results_file.exists():
             tail = (proc.stdout + proc.stderr).strip()[-1500:]
             raise DbtError(f"dbt {command} could not run (exit {proc.returncode}):\n{tail}")
