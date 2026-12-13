@@ -40,14 +40,14 @@ Advance the simulated source to see an incremental run:
 
 It is already in `raw.*.payload` the moment the API sends it. To use it: add one line to the
 staging model (`json_extract_string(payload, '$.new_field') as new_field`), add a test, run
-`dbt build --full-refresh --select stg_orders+` (older rows get `NULL`, or backfill from the
-JSON, which still has the value for rows received after the change).
+`dbt build --full-refresh --select stg_orders+`. The rebuild reads the raw JSON again, so every
+row received since the field appeared is filled in; earlier rows never had it and stay `NULL`.
 
 ## Scheduling
 
 The Dagster job `shop_pipeline` is scheduled daily at 02:00 UTC (`daily_schedule` in
-`orchestration.py`). Dagster retries the ingestion step twice with exponential backoff (30 s,
-60 s; `SHOPELT_RETRY_DELAY` changes the base). Because ingestion is idempotent, a retry or a
+`orchestration.py`). Dagster retries the ingestion step up to twice with exponential backoff starting at
+30 s (`SHOPELT_RETRY_DELAY` changes the base). Because ingestion is idempotent, a retry or a
 manual re-run can never duplicate rows.
 
 Each dbt run adds roughly 6 seconds of fixed overhead (interpreter start-up and parsing,
