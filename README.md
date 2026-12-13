@@ -25,7 +25,7 @@ All 14 days match the source to the cent (total $108,971.48).
 
 > **Status, stated plainly.** Verified: ingestion, the dbt models and their tests, the
 > orchestration (the Dagster job runs in-process against the API, checks and all), and the
-> reconciliation, by 0 tests (0 in the fast loop) plus the demo above.
+> reconciliation, by 54 tests (50 in the fast loop) plus the demo above.
 > **Not verified:** the Dagster web UI has never been opened (the job is executed in-process and
 > the code location passes `dagster definitions validate`); the Dockerfile and
 > `docker-compose.yml` have never been built or run (no daemon was available); nothing has run
@@ -112,7 +112,7 @@ and [docs/operations.md](docs/operations.md) (failure handling, reprocessing, sc
 | `shopelt serve` | The simulated API (clock advances with `POST /_sim/advance`) |
 | `shopelt reconcile` | Compare the revenue mart with ground truth |
 | `shopelt demo [--days N]` | The whole thing offline, a simulated day at a time |
-| `make test` / `make test-all` | Fast loop (0 tests) / everything as CI runs it (0) |
+| `make test` / `make test-all` | Fast loop (50 tests) / everything as CI runs it (54) |
 
 ## Limits
 
