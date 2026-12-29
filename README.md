@@ -10,6 +10,10 @@ The project is about the parts of a pipeline that go wrong quietly: changes that
 API *after* their timestamp, records that arrive twice, malformed rows, fields that appear
 without notice, an API that fails halfway through a batch.
 
+![Terminal output of shopelt demo](docs/img/shopelt-demo.png)
+
+*Output of `shopelt demo --days 14`: one pipeline run per simulated day, offline, reconciled against the simulator's known revenue.*
+
 ```text
 $ shopelt demo --days 14      # one pipeline run per simulated day, offline; output condensed
    api clock   new order versions   re-read (lookback)   quarantined   dbt
